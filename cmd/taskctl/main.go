@@ -1,15 +1,15 @@
 package main
 
 import (
-	"github.com/unsighera/taskctl/internal/jsonstore"
+	"fmt"
+
 	"github.com/unsighera/taskctl/internal/tasks"
 )
 
 func main() {
-	store := jsonstore.New("tasks.json")
-	service := tasks.NewService(store)
 
-	_ = service // Удали после подключения команд.
+	newTask := tasks.Task{ID: 1, Title: "First", Done: false}
 
-	// TODO: разобрать аргументы, вызвать service и вывести результат.
+	fmt.Printf("Created task with ID: %v", newTask.ID)
+
 }

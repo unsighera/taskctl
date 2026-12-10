@@ -1,11 +1,21 @@
 package tasks
 
-import "time"
+import (
+	"errors"
+)
+
+var ErrAlreadyDone = errors.New("task have already completed")
 
 type Task struct {
-	ID          int        `json:"id"`
-	Title       string     `json:"title"`
-	Done        bool       `json:"done"`
-	CreatedAt   time.Time  `json:"created_at"`
-	CompletedAt *time.Time `json:"completed_at,omitempty"`
+	ID    int
+	Title string
+	Done  bool
+}
+
+func (task *Task) Complete() error {
+	if task.Done {
+		return ErrAlreadyDone
+	}
+	task.Done = true
+	return nil
 }
