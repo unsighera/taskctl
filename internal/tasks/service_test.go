@@ -106,3 +106,78 @@ func TestServiceComplete(t *testing.T) {
 	}
 
 }
+
+func TestServiceDelete(t *testing.T) {
+
+	var err error
+
+	service := tasks.NewService()
+
+	_, err = service.Add("Task 1")
+	if err != nil {
+		t.Fatalf("Add() returned error: %v", err)
+		return
+	}
+
+	_, err = service.Add("Task 2")
+	if err != nil {
+		t.Fatalf("Add() returned error: %v", err)
+		return
+	}
+
+	_, err = service.Add("Task 3")
+	if err != nil {
+		t.Fatalf("Add() returned error: %v", err)
+		return
+	}
+
+	countOfTasks := len(service.List())
+	nonexistentTaskID := countOfTasks + 1
+
+	err = service.Delete(nonexistentTaskID)
+	if !errors.Is(err, tasks.ErrTaskNotFound) {
+		t.Fatalf("Delete() error = %v, want ErrTaskNotFound", err)
+	}
+
+	if currentCount := len(service.List()); currentCount != countOfTasks {
+		t.Fatalf(
+			"failed Delete() changed task count: got %d, want %d",
+			currentCount,
+			countOfTasks,
+		)
+	}
+
+	deletingTask := 2
+
+	err = service.Delete(deletingTask)
+	if err != nil {
+		t.Fatalf("Delete() returned error: %v", err)
+		return
+	}
+
+	idChanged := false
+
+	items := service.List()
+
+	if len(items) != 2 {
+		t.Fatalf("Delete() left %d tasks, want 2", len(items))
+	}
+
+	if items[0].ID != 1 || items[1].ID != 3 {
+		t.Fatalf(
+			"Delete() left IDs [%d, %d], want [1, 3]",
+			items[0].ID,
+			items[1].ID,
+		)
+	}
+
+	if idChanged {
+		t.Error("Delete() has changed id by deleting")
+	}
+
+	err = service.Delete(deletingTask)
+	if !errors.Is(err, tasks.ErrTaskNotFound) {
+		t.Fatalf("Delete() allowed to delete non-existent task")
+		return
+	}
+}

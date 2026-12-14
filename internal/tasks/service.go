@@ -28,14 +28,24 @@ func (service *Service) List() []Task {
 
 }
 
-func (service *Service) Complete(id int) error {
+func (service *Service) indexOfTask(taskID int) (int, error) {
 	for i := range service.items {
-		if service.items[i].ID == id {
-			return service.items[i].Complete()
+		if service.items[i].ID == taskID {
+			return i, nil
 		}
 	}
 
-	return ErrTaskNotFound
+	return -1, ErrTaskNotFound
+}
+
+func (service *Service) Complete(id int) error {
+
+	index, err := service.indexOfTask(id)
+	if err != nil {
+		return err
+	}
+
+	return service.items[index].Complete()
 }
 
 func (service *Service) Add(title string) (Task, error) {
@@ -56,4 +66,18 @@ func (service *Service) Add(title string) (Task, error) {
 	service.items = append(service.items, newTask)
 
 	return newTask, nil
+}
+
+func (service *Service) Delete(id int) error {
+
+	index, err := service.indexOfTask(id)
+
+	if err != nil {
+		return err
+	}
+
+	service.items = slices.Delete(service.items, index, index+1)
+
+	return nil
+
 }
